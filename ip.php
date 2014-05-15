@@ -371,7 +371,7 @@ function getIP(prot,elem,clear) {
 		if(json.REMOTE_ADDR_PTR !== undefined) $(elem).append("DNS says that's " + json.REMOTE_ADDR_PTR).append('<br/>');
 		if(json.COUNTRY_NAME !== undefined) $(elem).append("GeoIP says that's in " + json.COUNTRY_NAME).append(' (').append(json.COUNTRY).append(')<br/>');
 		if(json.HTTP_VIA !== undefined) { // we're using http-via to detect if we're proxied
-			$(elem).append("<br/>That IP seems to be a proxy server (" + json.HTTP_VIA + ")");
+			$(elem).append("That IP seems to be a proxy server (" + json.HTTP_VIA + ")");
 			if(json.XFF.length > 1) { // if we have more than one x-forarded-for entry, format with unordered list
 				$(elem).append(" and it reports the following IP addresses:");
 				$(elem).append('<ul/>');
