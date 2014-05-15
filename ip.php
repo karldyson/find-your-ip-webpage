@@ -17,8 +17,8 @@ Comments, feedback welcome.
 // The general viewing of the site is expected to be to http://$siteHost/$sitePath
 // The script will call out to $fourPrefix.$siteHost/$sitePath?json for the IPv4 and 
 // similarly for the IPv6 check.
-// It is required that host $fourPrefix.$siteHost ONLY has am A record in DNS
-// It is required that host $sixPrefix.$siteHost ONLY has am AAAA record in DNS
+// It is required that host $fourPrefix.$siteHost ONLY has an A record in DNS
+// It is required that host $sixPrefix.$siteHost ONLY has an AAAA record in DNS
 
 $siteHost = 'c.je'; // The host part of the URL
 $sitePath = 'ip'; // The path parr of the URL
@@ -414,15 +414,11 @@ function populate() {
 	toAdd[l++] = '<div id=four></div>';
 	toAdd[l++] = '<div id=fourgeo></div>';
 	toAdd[l++] = '<div id=fourproxygeo></div>';
-	//toAdd[l++] = '<br/>';
 	toAdd[l++] = '<div id=six></div>';
 	toAdd[l++] = '<div id=sixgeo></div>';
 	toAdd[l++] = '<div id=sixproxygeo></div>';
-	//toAdd[l++] = '<br/>';
 	toAdd[l++] = '<div id=verdict></div>';
-	//toAdd[l++] = '<br/>';
 	toAdd[l++] = '<div id=agent></div>';
-	//toAdd[l++] = '<br/>';
 	toAdd[l++] = '<div id=notes>'
 	toAdd[l++] = "<h2>Note/caveat</h2>It's only possible to be 100% sure about a proxy in your path if it gives itself away with certain headers such as HTTP_VIA, HTTP_X_FORWARDED_FOR etc.<br/>If a proxy is configured to not add, or indeed remove these entirely, it's not possible to detect them reliably.<br/>This page doesn't check source IPs against lists or RBLs, for example, to see if the IP is likely to be a proxy, it relies on the headers.";
 	toAdd[l++] = '</div>';
