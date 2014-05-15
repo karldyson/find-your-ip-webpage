@@ -24,6 +24,7 @@ $siteHost = 'c.je'; // The host part of the URL
 $sitePath = 'ip'; // The path part of the URL
 $fourPrefix = 4; // The host A record for the IPv4 URL (appended to siteHost
 $sixPrefix = 6; // The host AAAA record for the IPv6 URL (appended to the siteHost
+$rblZone = 'geo.rbl.junesta.net'; // RBL zone - shold return a TXT record with country code for IP. I'm using nerd.dk in rbldns.
 
 $siteURL = "http://".$siteHost.($sitePath ? "/$sitePath" : "");
 
@@ -50,15 +51,14 @@ function getCountry($cc) {
 		error_log("Didn't find $cc in Memcache");
 		if($m->getResultCode() == Memcached::RES_NOTFOUND) {
 			error_log("Memcache said NOTFOUND for $cc");
+			// countrynames file is from http://stackoverflow.com/a/5396003
+			// It's formated per line: Country Name;Code
 			$countryNameFile = fopen("/usr/local/etc/countrynames", "r");
 			if($countryNameFile) {
 				while(($line = fgets($countryNameFile)) !== false) {
-					//rtrim($line);
-					//echo "line: [$line]\n";
-					//list($countryname, $countrycode) = explode(';', $line);
 					if(preg_match('/^(.*?);(\w+)$/', $line, $matches)) {
 						$countryname = ucwords(strtolower($matches[1]));
-						$countrycode = strtolower($matches[2]);
+						$countrycode = strtoupper($matches[2]);
 						$countries[$countrycode] = $countryname;
 						$m->set($countrycode, $countryname);
 					}
@@ -122,8 +122,8 @@ if(preg_match('/^\d+\.\d+\.\d+\.\d+$/', $_SERVER['REMOTE_ADDR'])) {
 			error_log("Memcache said NOTFOUND for cc for $ipAddr");
 
 			$rip = join('.', array_reverse(explode('.', $_SERVER['REMOTE_ADDR'])));
-			$country = dns_get_record("$rip.geo.rbl.junesta.net", DNS_TXT);
-			$countryCode = trim($country[0]['txt']);
+			$country = dns_get_record("$rip.$rblZone", DNS_TXT);
+			$countryCode = strtoupper(trim($country[0]['txt']));
 			$m->set($ipAddr."_cc", $countryCode, 60*60*24*14);
 		}
 		else {
