@@ -21,7 +21,7 @@ Comments, feedback welcome.
 // It is required that host $sixPrefix.$siteHost ONLY has an AAAA record in DNS
 
 $siteHost = 'c.je'; // The host part of the URL
-$sitePath = 'ip'; // The path parr of the URL
+$sitePath = 'ip'; // The path part of the URL
 $fourPrefix = 4; // The host A record for the IPv4 URL (appended to siteHost
 $sixPrefix = 6; // The host AAAA record for the IPv6 URL (appended to the siteHost
 
@@ -112,7 +112,7 @@ $ptr = gethostbyaddr($_SERVER['REMOTE_ADDR']);
 if($ptr !== $_SERVER['REMOTE_ADDR'])
 	$data['REMOTE_ADDR_PTR'] = $ptr;
 
-// If it's IPv4, set the versiom and lookup country code from our rbl
+// If it's IPv4, set the version and lookup country code from our rbl
 if(preg_match('/^\d+\.\d+\.\d+\.\d+$/', $_SERVER['REMOTE_ADDR'])) {
 	$ipAddr = $_SERVER['REMOTE_ADDR'];
 	global $m;
