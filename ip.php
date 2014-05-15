@@ -11,6 +11,20 @@ IPv4 & IPv6 for dual stack clients."
 
 Comments, feedback welcome.
 
+* Curl, WGet & libwww (LWP) get a plain text output with no HTML. Useful from the CLI.
+* MSIE 6,7,8 & 9 get plain text output.
+* Browsers that don't support javascript (links, lynx, etc) or have it disabled, get plain text
+* Regular browsers that use ?plain text query string get plain text
+* ?json query string gets the output in JSON format
+* Regular browsers get IPv4 & IPv6 in one screen, GeoIP details for IPs including proxies etc
+  and detection of whether a browser prefers A or AAAA given the choice.
+
+Requires:
+
+* The country code file as listed in the code; I basically grabbed the info kindly supplied
+  in this SO answer http://stackoverflow.com/a/5396003 and chucked it in a file.
+* memcached daemon, and php5 support (apt-get install memcached php5-memcached)
+
 */
 
 // Parameters changeable by the user
@@ -25,6 +39,7 @@ $sitePath = 'ip'; // The path part of the URL
 $fourPrefix = 4; // The host A record for the IPv4 URL (appended to siteHost
 $sixPrefix = 6; // The host AAAA record for the IPv6 URL (appended to the siteHost
 $rblZone = 'geo.rbl.junesta.net'; // RBL zone - shold return a TXT record with country code for IP. I'm using nerd.dk in rbldns.
+$countryNamesFile = '/usr/local/etc/countrynames'; // location of the countrynames file
 
 $siteURL = "http://".$siteHost.($sitePath ? "/$sitePath" : "");
 
@@ -53,9 +68,9 @@ function getCountry($cc) {
 			error_log("Memcache said NOTFOUND for $cc");
 			// countrynames file is from http://stackoverflow.com/a/5396003
 			// It's formated per line: Country Name;Code
-			$countryNameFile = fopen("/usr/local/etc/countrynames", "r");
-			if($countryNameFile) {
-				while(($line = fgets($countryNameFile)) !== false) {
+			$countryNameHandle = fopen($countryNamesFile, "r");
+			if($countryNameHandle) {
+				while(($line = fgets($countryNameHandle)) !== false) {
 					if(preg_match('/^(.*?);(\w+)$/', $line, $matches)) {
 						$countryname = ucwords(strtolower($matches[1]));
 						$countrycode = strtoupper($matches[2]);
@@ -63,7 +78,7 @@ function getCountry($cc) {
 						$m->set($countrycode, $countryname);
 					}
 				}
-				fclose($countryNameFile);
+				fclose($countryNameHandle);
 			}
 		}
 		else {
