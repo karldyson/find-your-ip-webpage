@@ -63,7 +63,8 @@ function stdHeaders() {
 function getCountry($cc) {
 	global $m;
 	if(!($c = $m->get($cc))) {
-		error_log("Didn't find $cc in Memcache");
+		//return;
+		error_log("Didn't find cc $cc in Memcache");
 		if($m->getResultCode() == Memcached::RES_NOTFOUND) {
 			error_log("Memcache said NOTFOUND for $cc");
 			// countrynames file is from http://stackoverflow.com/a/5396003
@@ -143,6 +144,7 @@ if(preg_match('/^\d+\.\d+\.\d+\.\d+$/', $_SERVER['REMOTE_ADDR'])) {
 		}
 		else {
 			error_log("Memcache said ".getResultCode()." for $cc");
+			//error_log("Memcache unhappy for $cc");
 		}
 	}
 	$countryName = getCountry($countryCode);
@@ -167,6 +169,13 @@ if(isset($_SERVER['HTTP_X_FORWARDED_FOR']) && !is_null($_SERVER['HTTP_X_FORWARDE
 	$data['HTTP_X_FORWARDED_FOR'] = $_SERVER['HTTP_X_FORWARDED_FOR'];
 	$data['XFF'] = $xff;
 	$data['XFF_PTR'] = $xff_ptr;
+}
+
+if(preg_match('/^([a-zA-Z0-9]+)\.i\.p\.c\.je$/', $_SERVER['HTTP_HOST'], $host_matches)) {
+	$id = $host_matches[1];
+	$source = $m->get("ipdns_$id");
+	$data['IPDNS']['ID'] = $id;
+	$data['IPDNS']['SOURCE'] = $source;
 }
 
 // ACTUALLY START OUTPUTTING STUFF
@@ -211,6 +220,30 @@ if($_SERVER['HTTP_HOST'] !== $siteHost) header("Location: $siteURL\r\n\r\n");
 <style>
 /* button styling from http://designmodo.com/create-css3-buttons/ */
 .button {
+	font: 600 20px/1 sans-serif;
+	border: none;
+	display: block;
+	color: #fff;
+	background: #70c9e3;
+	cursor: pointer;
+	text-align: center;
+	padding: 20px 20px 20px;
+	mmargin: 0 0 30px 15px;
+	width: 230px;
+	-webkit-appearance: none;
+}
+.button:hover {
+	background: #80d9e3;
+}
+.big {
+	font: 600 40px/1 sans-serif;
+	width: 400px;
+	padding: 60px;
+}
+.big:hover {
+	background: #70c9e3;
+}
+._button {
 	cursor: pointer;
 	display: inline-block;
 	position: relative;
@@ -245,24 +278,24 @@ if($_SERVER['HTTP_HOST'] !== $siteHost) header("Location: $siteURL\r\n\r\n");
 	background: -ms-linear-gradient(top,  #70c9e3 0%,#39a0be 100%); /* IE10+ */
 	background: linear-gradient(top,  #70c9e3 0%,#39a0be 100%); /* W3C */
 }
-.button:hover {
+._button:hover {
 	-webkit-box-shadow: 1px 1px 1px rgba(0,0,0,.29), inset 0px 0px 2px rgba(0,0,0, .5);
 	-moz-box-shadow: 1px 1px 1px rgba(0,0,0,.29), inset 0px 0px 2px rgba(0,0,0, .5);
 	box-shadow: 1px 1px 1px rgba(0,0,0,.29), inset 0px 0px 2px rgba(0,0,0, .5);
 }
-.button:active {
+._button:active {
 	-webkit-box-shadow: inset 0px 0px 3px rgba(0,0,0, .8);
 	-moz-box-shadow: inset 0px 0px 3px rgba(0,0,0, .8);
 	box-shadow: inset 0px 0px 3px rgba(0,0,0, .8);
 }
-.big {
+._big {
 	padding: 0 40px;
 	padding-top: 10px;
 	height: 45px;
 	text-transform: uppercase;
 	font: bold 20px/22px Arial, sans-serif;
 }
-.big span {
+._big span {
 	display: block;
 	text-transform: none;
 	font: italic normal 12px/18px Georgia, sans-serif;
@@ -369,7 +402,7 @@ function getIP(prot,elem,clear) {
 		if(clear === true) $(elem).html('<h2>IPv' + prot + '</h2>');
 		if(json.REMOTE_ADDR !== undefined) $(elem).append("<h3>Your IPv" + prot + " address is <a target=_blank href=https://apps.db.ripe.net/search/query.html?searchtext=" + json.REMOTE_ADDR + ">" + json.REMOTE_ADDR + "</a></h3>");
 		if(json.REMOTE_ADDR_PTR !== undefined) $(elem).append("DNS says that's " + json.REMOTE_ADDR_PTR).append('<br/>');
-		if(json.COUNTRY_NAME !== undefined) $(elem).append("GeoIP says that's in " + json.COUNTRY_NAME).append(' (').append(json.COUNTRY).append(')<br/>');
+		//if(json.COUNTRY_NAME !== undefined) $(elem).append("GeoIP says that's in " + json.COUNTRY_NAME).append(' (').append(json.COUNTRY).append(')<br/>');
 		if(json.HTTP_VIA !== undefined) { // we're using http-via to detect if we're proxied
 			$(elem).append("That IP seems to be a proxy server (" + json.HTTP_VIA + ")");
 			if(json.XFF.length > 1) { // if we have more than one x-forarded-for entry, format with unordered list
@@ -411,14 +444,37 @@ function getIP(prot,elem,clear) {
 			doneAgent = true;
 		}
 	})
-	.fail(function() {
+	.fail(function(jq, textStatus, errorThrown) {
 		if(clear === true) $(elem).html('<h2>IPv' + prot + '</h2>');
 		$(elem).append("Unable to determine IPv" + prot + " address.");
+		console.log("Response: " + jq.responseText);
+		console.log("Status: " + textStatus);
+		console.log("Error: " + errorThrown);
 	})
 	.always(function() {
 		// if we disabled the initial populate, and the refresh button says find, change it to refresh
 		$("#refresh").text("Refresh My IP Details");
 	})
+}
+
+function randomString(length) {
+	var text = "";
+	var possible = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+	for(var i = 0; i < length; i++) {
+		text += possible.charAt(Math.floor(Math.random() * possible.length));
+	}
+	return text;
+}
+
+function getResolver() {
+	rndstr = randomString(16);
+//	randomString = '98798798';
+	$.get('http://' + rndstr + '.i.p.c.je/ip?json', function(json) {
+		$('#resolver').html('<h2>DNS Resolver</h2>' + 'Your DNS lookup to get here came from ' + json.IPDNS.SOURCE);
+	})
+	.fail(function(jq, textStatus, errorThrown) {
+		$('#resolver').html('<h2>DNS Resolver</h2>Unable to determine your DNS resolver\'s IP')
+	});
 }
 
 // function that populates the content div with the sub divs and content.
@@ -433,6 +489,7 @@ function populate() {
 	toAdd[l++] = '<div id=sixgeo></div>';
 	toAdd[l++] = '<div id=sixproxygeo></div>';
 	toAdd[l++] = '<div id=verdict></div>';
+	toAdd[l++] = '<div id=resolver></div>';
 	toAdd[l++] = '<div id=agent></div>';
 	toAdd[l++] = '<div id=notes>'
 	toAdd[l++] = "<h2>Note/caveat</h2>It's only possible to be 100% sure about a proxy in your path if it gives itself away with certain headers such as HTTP_VIA, HTTP_X_FORWARDED_FOR etc.<br/>If a proxy is configured to not add, or indeed remove these entirely, it's not possible to detect them reliably.<br/>This page doesn't check source IPs against lists or RBLs, for example, to see if the IP is likely to be a proxy, it relies on the headers.";
@@ -448,6 +505,7 @@ function populate() {
 	// do the IP lookup calls
 	getIP(4,'#four',true);
 	getIP(6,'#six',true);
+	getResolver();
 
 	// do a generic call to try and detect whether the client prefers 4 or 6
 	$.getJSON('<? echo $siteURL; ?>?json', function(json) {
