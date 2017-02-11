@@ -176,6 +176,8 @@ if(preg_match('/^([a-zA-Z0-9]+)\.i\.p\.c\.je$/', $_SERVER['HTTP_HOST'], $host_ma
 	$source = $m->get("ipdns_$id");
 	$data['IPDNS']['ID'] = $id;
 	$data['IPDNS']['SOURCE'] = $source;
+	$client = $m->get("ipdns_client_$id");
+	$data['IPDNS']['CLIENT'] = $client;
 }
 
 // ACTUALLY START OUTPUTTING STUFF
@@ -470,7 +472,10 @@ function getResolver() {
 	rndstr = randomString(16);
 //	randomString = '98798798';
 	$.get('http://' + rndstr + '.i.p.c.je/ip?json', function(json) {
-		$('#resolver').html('<h2>DNS Resolver</h2>' + 'Your DNS lookup to get here came from ' + json.IPDNS.SOURCE);
+		if(json.IPDNS.CLIENT !== undefined) {
+			clientString = ' and it said your client subnet is ' + json.IPDNS.CLIENT;
+		}
+		$('#resolver').html('<h2>DNS Resolver</h2>' + 'Your DNS lookup to get here came from ' + json.IPDNS.SOURCE + clientString);
 	})
 	.fail(function(jq, textStatus, errorThrown) {
 		$('#resolver').html('<h2>DNS Resolver</h2>Unable to determine your DNS resolver\'s IP')
