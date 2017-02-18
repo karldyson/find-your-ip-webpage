@@ -219,91 +219,7 @@ if($_SERVER['HTTP_HOST'] !== $siteHost) header("Location: $siteURL\r\n\r\n");
 <meta content="utf-8" http-equiv="encoding">
 <title>Your IP Address</title>
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.0/jquery.min.js"></script>
-<style>
-/* button styling from http://designmodo.com/create-css3-buttons/ */
-.button {
-	font: 600 20px/1 sans-serif;
-	border: none;
-	display: block;
-	color: #fff;
-	background: #70c9e3;
-	cursor: pointer;
-	text-align: center;
-	padding: 20px 20px 20px;
-	mmargin: 0 0 30px 15px;
-	width: 230px;
-	-webkit-appearance: none;
-}
-.button:hover {
-	background: #80d9e3;
-}
-.big {
-	font: 600 40px/1 sans-serif;
-	width: 400px;
-	padding: 60px;
-}
-.big:hover {
-	background: #70c9e3;
-}
-._button {
-	cursor: pointer;
-	display: inline-block;
-	position: relative;
-	margin: 10px;
-	padding: 0 20px;
-	text-align: center;
-	text-decoration: none;
-	font: bold 12px/25px Arial, sans-serif;
-
-	text-shadow: 1px 1px 1px rgba(255,255,255, .22);
-
-	-webkit-border-radius: 30px;
-	-moz-border-radius: 30px;
-	border-radius: 30px;
-
-	-webkit-box-shadow: 1px 1px 1px rgba(0,0,0, .29), inset 1px 1px 1px rgba(255,255,255, .44);
-	-moz-box-shadow: 1px 1px 1px rgba(0,0,0, .29), inset 1px 1px 1px rgba(255,255,255, .44);
-	box-shadow: 1px 1px 1px rgba(0,0,0, .29), inset 1px 1px 1px rgba(255,255,255, .44);
- 
-	-webkit-transition: all 0.15s ease;
-	-moz-transition: all 0.15s ease;
-	-o-transition: all 0.15s ease;
-	-ms-transition: all 0.15s ease;
-	transition: all 0.15s ease;
-
-	color: #19667d;
-	background: #70c9e3; /* Old browsers */
-	background: -moz-linear-gradient(top,  #70c9e3 0%, #39a0be 100%); /* FF3.6+ */
-	background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#70c9e3), color-stop(100%,#39a0be)); /* Chrome,Safari4+ */
-	background: -webkit-linear-gradient(top,  #70c9e3 0%,#39a0be 100%); /* Chrome10+,Safari5.1+ */
-	background: -o-linear-gradient(top,  #70c9e3 0%,#39a0be 100%); /* Opera 11.10+ */
-	background: -ms-linear-gradient(top,  #70c9e3 0%,#39a0be 100%); /* IE10+ */
-	background: linear-gradient(top,  #70c9e3 0%,#39a0be 100%); /* W3C */
-}
-._button:hover {
-	-webkit-box-shadow: 1px 1px 1px rgba(0,0,0,.29), inset 0px 0px 2px rgba(0,0,0, .5);
-	-moz-box-shadow: 1px 1px 1px rgba(0,0,0,.29), inset 0px 0px 2px rgba(0,0,0, .5);
-	box-shadow: 1px 1px 1px rgba(0,0,0,.29), inset 0px 0px 2px rgba(0,0,0, .5);
-}
-._button:active {
-	-webkit-box-shadow: inset 0px 0px 3px rgba(0,0,0, .8);
-	-moz-box-shadow: inset 0px 0px 3px rgba(0,0,0, .8);
-	box-shadow: inset 0px 0px 3px rgba(0,0,0, .8);
-}
-._big {
-	padding: 0 40px;
-	padding-top: 10px;
-	height: 45px;
-	text-transform: uppercase;
-	font: bold 20px/22px Arial, sans-serif;
-}
-._big span {
-	display: block;
-	text-transform: none;
-	font: italic normal 12px/18px Georgia, sans-serif;
-	text-shadow: 1px 1px 1px rgba(255,255,255, .12);
-}
-</style>
+<link rel="stylesheet" href="/css/ip.php.css" type="text/css" media="screen,projection" />
 </head>
 <body>
 <h1>Your IP Address</h1>
@@ -383,12 +299,20 @@ function lookupGeo(ip,elem) {
 	});
 }
 
-doneAgent = false; // variable to track if we need to append the agent to the div, as we only wanna do it once for dual stack clients
+// commented out as removed clunky
+//doneAgent = false; // variable to track if we need to append the agent to the div, as we only wanna do it once for dual stack clients
+
+// function that chucks out the element header plus a spinner
+function spinner(elem, head) {
+	$(elem).html('<h2>' + head + '</h2><img src="/loading.gif">');
+}
 
 // function that takes the protocol (4 or 6), element, and whether to clear the element before building it up
 function getIP(prot,elem,clear) {
 	// chuck out a loading spinner
-	$(elem).html($('<img/>', { 'src' : '/loading.gif' }));
+	//$(elem).html($('<img/>', { 'src' : '/loading.gif' }));
+//	$(elem).html('<h2>IPv' + prot + '</h2><img src="/loading.gif">');
+	spinner(elem, 'IPv' + prot);
 
 	var host = [];
 	host[4] = <? echo $fourPrefix; ?>;
@@ -441,10 +365,14 @@ function getIP(prot,elem,clear) {
 				lookupGeo(json.HTTP_X_FORWARDED_FOR, elem + 'proxygeo');
 			}
 		}
-		if(json.HTTP_USER_AGENT !== undefined && doneAgent === false) {
-			$('#agent').html('<h2>User Agent</h2>You are using ' + json.HTTP_USER_AGENT).append('<br/>');
-			doneAgent = true;
-		}
+
+// moved this to the populate function and populates with navigator.userAgent...
+//
+//		if(json.HTTP_USER_AGENT !== undefined && doneAgent === false) {
+//			$('#agent').html('<h2>User Agent</h2>You are using ' + json.HTTP_USER_AGENT).append('<br/>');
+//			doneAgent = true;
+//		}
+
 	})
 	.fail(function(jq, textStatus, errorThrown) {
 		if(clear === true) $(elem).html('<h2>IPv' + prot + '</h2>');
@@ -468,12 +396,19 @@ function randomString(length) {
 	return text;
 }
 
+
+// function that displays the resolver used. relies on ipDns running.
 function getResolver() {
+	//$('#resolver').html($('<img/>', { 'src' : '/loading.gif' }));
+//	$('#resolver').html('<h2>DNS Resolver</h2><img src="/loading.gif">');
+	spinner('#resolver', 'DNS Resolver');
+
 	rndstr = randomString(16);
 //	randomString = '98798798';
 	$.get('http://' + rndstr + '.i.p.c.je/ip?json', function(json) {
-		if(json.IPDNS.CLIENT !== undefined) {
-			clientString = ' and it said your client subnet is ' + json.IPDNS.CLIENT;
+		clientString = "";
+		if(json.IPDNS.CLIENT !== undefined && json.IPDNS.CLIENT !== false) {
+			clientString = '<br/>It said your client subnet is ' + json.IPDNS.CLIENT;
 		}
 		$('#resolver').html('<h2>DNS Resolver</h2>' + 'Your DNS lookup to get here came from ' + json.IPDNS.SOURCE + clientString);
 	})
@@ -511,6 +446,8 @@ function populate() {
 	getIP(4,'#four',true);
 	getIP(6,'#six',true);
 	getResolver();
+
+	$('#agent').html('<h2>User Agent</h2>You are using ' + navigator.userAgent).append('<br/>');
 
 	// do a generic call to try and detect whether the client prefers 4 or 6
 	$.getJSON('<? echo $siteURL; ?>?json', function(json) {
