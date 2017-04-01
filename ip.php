@@ -447,7 +447,12 @@ function populate() {
 	getIP(6,'#six',true);
 	getResolver();
 
-	$('#agent').html('<h2>User Agent</h2>You are using ' + navigator.userAgent).append('<br/>');
+	$('#agent').html('<h2>User Agent</h2>You are using ...<br/>' + navigator.userAgent).append('<br/><br/>');
+	$.get('http://c.je/ip?json', function(json) {
+		if(json.HTTP_USER_AGENT !== undefined && json.HTTP_USER_AGENT !== navigator.userAgent) {
+			$('#agent').append('This differed from what the web server sees...:</br>' + json.HTTP_USER_AGENT);
+		}
+	});
 
 	// do a generic call to try and detect whether the client prefers 4 or 6
 	$.getJSON('<? echo $siteURL; ?>?json', function(json) {
